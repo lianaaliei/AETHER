@@ -128,3 +128,176 @@ footer{text-align:center;color:var(--tx2);font-size:12px;padding:24px 16px}
  <button role="tab" data-tab="lab" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-20 12 12)"/></svg>Lab</button>
  <button role="tab" data-tab="real" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Real Worlds</button>
  <button role="tab" data-tab="compare" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Compare</button>
+ <button role="tab" data-tab="science" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 3h6M10 3v6l-5 10a1 1 0 0 0 1 2h12a1 1 0 0 0 1-2l-5-10V3"/></svg>Science</button>
+</nav>
+<main>
+<!-- LAB -->
+<section class="view on" id="lab">
+ <div class="hero">
+  <img src="aether-hero.jpg" alt="A glowing planet rising beside an orange star" />
+  <div class="hero__copy">
+   <h1>AETHER</h1>
+   <p>Design a world. Test its physics.</p>
+   <span class="chip live" id="countChip">6,488 confirmed planets · snapshot</span>
+  </div>
+ </div>
+ <div class="grid lab">
+  <div class="panel">
+   <h2>Build your world</h2>
+   <div class="row" id="presets">
+    <button class="btn" data-preset="earth">Earth</button>
+    <button class="btn" data-preset="mars">Mars</button>
+    <button class="btn" data-preset="venus">Venus</button>
+    <button class="btn" id="randomize">Randomize</button>
+   </div>
+   <h3>Star</h3>
+   <div class="seg" id="starSeg">
+    <button data-t="3000" aria-pressed="false">M</button><button data-t="4500" aria-pressed="false">K</button><button data-t="5778" aria-pressed="true">Sun</button><button data-t="6500" aria-pressed="false">F</button><button data-t="9000" aria-pressed="false">A</button>
+   </div>
+   <div class="ctl"><label for="sT">Temperature <output id="oT"></output></label><input type="range" id="sT" min="2300" max="10000" step="10"></div>
+   <div class="ctl"><label for="sRs">Radius (R☉) <output id="oRs"></output></label><input type="range" id="sRs" min="0.1" max="3" step="0.01"></div>
+   <h3>Orbit</h3>
+   <div class="ctl"><label for="sD">Distance (AU) <output id="oD"></output></label><input type="range" id="sD" min="0" max="1000" step="1"></div>
+   <h3>Planet</h3>
+   <div class="ctl"><label for="sM">Mass (M⊕) <output id="oM"></output></label><input type="range" id="sM" min="0" max="1000" step="1"></div>
+   <div class="ctl"><label>Radius (R⊕) <span class="v" id="oR"></span></label>
+    <div class="row"><label class="check"><input type="checkbox" id="rOv"> Override</label><input type="number" id="rIn" min="0.1" max="25" step="0.01" disabled aria-label="Radius override in Earth radii"></div></div>
+   <div class="ctl"><label for="sP">Surface pressure (bar) <output id="oP"></output></label><input type="range" id="sP" min="0" max="100" step="0.001"></div>
+   <div class="ctl"><label for="sA">Albedo <output id="oA"></output></label><input type="range" id="sA" min="0" max="0.9" step="0.01"></div>
+   <div class="ctl"><label>Greenhouse</label>
+    <div class="seg" id="ghSeg"><button data-g="0">None</button><button data-g="1">Mars-like</button><button data-g="2">Earth-like</button><button data-g="3">Thick CO₂</button><button data-g="4">Venus-like</button></div></div>
+   <div class="row"><input type="text" id="wName" placeholder="Name your world" aria-label="World name" style="flex:1;min-height:40px;padding:6px 10px;border-radius:12px;border:1px solid var(--line2);background:#0c0a24"><button class="btn primary" id="save">Save to My worlds</button></div>
+   <ul class="saved" id="savedList"></ul>
+  </div>
+  <div>
+   <div class="panel visuals">
+    <div><h2>Orbit</h2><svg id="orbit" viewBox="0 0 400 230" role="img" aria-label="Orbit diagram with habitable zone"></svg></div>
+    <div><h2>Surface look</h2><div class="sphere-wrap"><svg id="sphere" viewBox="0 0 200 200" role="img" aria-label="Planet colored by surface temperature" style="max-width:220px"></svg></div></div>
+   </div>
+   <div class="panel" style="margin-top:16px">
+    <h2>Physics</h2>
+    <div class="stats" id="stats"></div>
+    <div id="verdicts"></div>
+    <h3>Atmosphere retention</h3>
+    <div class="row" id="gases"></div>
+    <p class="fine">A gas stays bound when escape velocity exceeds six times its mean thermal speed at the surface temperature.</p>
+   </div>
+  </div>
+ </div>
+</section>
+<!-- REAL -->
+<section class="view" id="real">
+ <div class="panel">
+  <h2>Real worlds</h2>
+  <div class="row"><input type="search" id="q" placeholder="Search planet or star" aria-label="Search" style="flex:1;min-width:200px">
+   <div class="seg" id="filt"><button data-f="all" aria-pressed="true">All</button><button data-f="rocky" aria-pressed="false">Rocky</button><button data-f="sub" aria-pressed="false">Sub-Neptune</button><button data-f="giant" aria-pressed="false">Giant</button><button data-f="hz" aria-pressed="false">In HZ</button></div></div>
+  <p class="fine" id="realCount"></p>
+ </div>
+ <div class="cards" id="cards"></div>
+</section>
+<!-- COMPARE -->
+<section class="view" id="compare">
+ <div class="panel">
+  <h2>Compare up to three worlds with Earth</h2>
+  <div class="row"><select id="cmpSel" aria-label="Choose a world" style="flex:1;min-width:200px"></select><button class="btn primary" id="cmpAdd">Add</button><button class="btn" id="cmpLab">Add current Lab world</button></div>
+  <div class="row" id="cmpChips" style="margin-top:10px"></div>
+ </div>
+ <div class="grid cmp">
+  <div class="panel tw"><table id="cmpTable"></table></div>
+  <div class="panel"><svg id="cmpBars" viewBox="0 0 400 420" role="img" aria-label="Bar comparison" style="width:100%;height:auto"></svg><p class="fine">Insolation bars use a log scale.</p></div>
+ </div>
+</section>
+<!-- SCIENCE -->
+<section class="view science" id="science">
+ <div class="grid sci">
+  <div class="panel"><h2>Star</h2>
+   <p>Luminosity grows with the square of the radius and the fourth power of temperature.</p><div class="formula">L = R² · (T / 5778)⁴ &nbsp;[L☉]</div>
+   <p>The habitable zone is where an Earth-like planet could keep liquid water.</p><div class="formula">HZ = √(L/1.1) … √(L/0.53) AU</div></div>
+  <div class="panel"><h2>Temperature</h2>
+   <p>Equilibrium temperature balances absorbed starlight with emitted heat.</p><div class="formula">Teq = 278.6 · (1−A)^¼ · L^¼ / √d</div>
+   <p>A grey greenhouse with optical depth τ warms the surface (rough estimate).</p><div class="formula">Ts ≈ Teq · (1 + 0.75τ)^¼ &nbsp; τ = 0, 0.1, 0.8, 5, 100</div>
+   <p>Insolation is the starlight received relative to Earth.</p><div class="formula">S = L / d²</div></div>
+  <div class="panel"><h2>Planet</h2>
+   <p>Radius from mass: rocky below 2 M⊕, puffier up to 130 M⊕, then giants stop growing.</p><div class="formula">R = M^0.27 (M&lt;2) · M^0.55 (≤130) · 11.5 R⊕ (above)</div>
+   <div class="formula">g = M / R² &nbsp; v<sub>esc</sub> = 11.19 √(M/R) km/s &nbsp; ρ = 5.51 M / R³ g/cm³</div>
+   <p>Orbital period from Kepler's third law, with stellar mass estimated as L^¼.</p><div class="formula">P = √(d³ / L^0.25) yr</div></div>
+  <div class="panel"><h2>Water and air</h2>
+   <p>Liquid water needs pressure above the triple point (0.006 bar) and a temperature between freezing and boiling. Boiling point follows Clausius–Clapeyron.</p><div class="formula">Tb = 1 / (1/373.15 − (8.314/40650) · ln(P/1.013))</div>
+   <p>A gas is retained when escape velocity beats six times its thermal speed.</p><div class="formula">v<sub>esc</sub> &gt; 6 · √(3kT/m)</div></div>
+  <div class="panel limits"><h2>Limits of this model</h2>
+   <p>This is a simple energy balance. It ignores clouds, tidal locking, heat transport, stellar flares and chemistry, and it does not determine habitability.</p></div>
+  <div class="panel"><h2>Sources</h2>
+   <p><a href="https://exoplanetarchive.ipac.caltech.edu" target="_blank" rel="noopener">NASA Exoplanet Archive</a> — planetary system composite parameters, queried live when online.</p>
+   <p><a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a> — planet summaries and images.</p></div>
+ </div>
+</section>
+</main>
+<div class="overlay" id="ov" role="dialog" aria-modal="true" aria-labelledby="dName"><div class="sheet" id="sheet">
+ <div class="row" style="justify-content:space-between"><h2 id="dName"></h2><button class="btn" id="dClose" aria-label="Close">✕</button></div>
+ <p class="fine" id="dHost"></p>
+ <div class="wiki" id="wiki" hidden><span id="wImgBox"></span><p id="wTxt" style="margin:0"></p></div>
+ <div class="tw"><table id="dTable"></table></div>
+ <div class="row" style="margin-top:12px"><button class="btn primary" id="dLab">Open in Lab</button><button class="btn" id="dCmp">Add to Compare</button></div>
+</div></div>
+<footer>AETHER · Data: NASA Exoplanet Archive, Wikipedia</footer>
+<script id="snap" type="application/json">[["51 Peg b","51 Peg",193.9,14.1,0.052,4.231,1329.0,506.2,5761.0,1.19,1.07,0.1363,15.46,1995,"Radial Velocity"],["55 Cnc e","55 Cnc",7.99,1.875,0.01544,0.7365,1958.0,2658.0,5172.0,0.943,0.905,-0.1969,12.59,2004,"Radial Velocity"],["Barnard b","Barnard's star",0.299,0.72,0.0229,3.154,438.0,6.76,3195.0,0.185,0.162,-2.45,1.827,2024,"Radial Velocity"],["GJ 1002 b","GJ 1002",1.08,1.03,0.0457,10.35,230.9,0.67,3024.0,0.137,0.12,-2.852,4.849,2022,"Radial Velocity"],["GJ 1214 b","GJ 1214",8.41,2.733,0.01505,1.58,567.0,17.2,3101.0,0.2162,0.182,-2.409,14.64,2009,"Transit"],["GJ 667 C c","GJ 667 C",3.8,1.77,0.125,28.14,null,0.8774,3350.0,null,0.33,-1.863,7.244,2013,"Radial Velocity"],["Gliese 12 b","Gliese 12",0.95,0.93,0.067,12.76,314.6,1.62,3328.0,0.265,0.255,-2.138,12.21,2024,"Transit"],["HD 189733 b","HD 189733",359.1,12.67,0.03126,2.219,1209.0,356.0,5052.0,0.75,0.79,-0.4612,19.76,2005,"Radial Velocity"],["HD 209458 b","HD 209458",232.0,15.58,0.04707,3.525,1459.0,587.1,6091.0,1.19,1.23,0.2309,48.3,1999,"Radial Velocity"],["K2-18 b","K2-18",8.92,2.37,0.1429,32.94,284.0,1.005,3457.0,0.411,0.359,-1.597,38.03,2015,"Transit"],["KELT-9 b","KELT-9",915.3,21.7,0.03368,1.481,3921.0,44900.0,9270.0,2.418,2.32,1.59,204.5,2017,"Transit"],["Kepler-16 b","Kepler-16",105.8,8.449,0.7048,228.8,205.9,0.2517,4450.0,0.6489,0.6897,-0.903,75.09,2011,"Transit"],["Kepler-1649 c","Kepler-1649",1.2,1.06,0.0649,19.54,234.0,0.75,3240.0,0.2317,0.1977,-2.287,92.19,2020,"Transit"],["Kepler-186 f","Kepler-186",1.71,1.17,0.432,129.9,177.0,0.3,3755.0,0.523,0.544,-1.26,177.6,2014,"Transit"],["Kepler-22 b","Kepler-22",9.1,2.1,0.812,289.9,279.0,1.013,5596.0,0.869,0.857,-0.1902,194.6,2011,"Transit"],["Kepler-442 b","Kepler-442",2.36,1.34,0.409,112.3,241.0,0.66,4402.0,0.598,0.609,-0.932,366.0,2015,"Transit"],["Kepler-452 b","Kepler-452",3.29,1.63,1.046,384.8,265.0,1.1,5757.0,1.11,1.037,0.08448,551.7,2015,"Transit"],["Kepler-62 f","Kepler-62",35.0,1.41,0.718,267.3,208.0,0.5,4925.0,0.64,0.69,-0.678,300.9,2013,"Transit"],["LHS 1140 b","LHS 1140",5.6,1.73,0.0946,24.74,226.0,0.43,3096.0,0.2159,0.1844,-2.42,14.99,2017,"Transit"],["LP 791-18 d","LP 791-18",0.91,1.032,0.01992,2.755,395.5,5.83,2960.0,0.182,0.139,-2.638,26.49,2023,"Transit"],["LTT 1445 A b","LTT 1445 A",2.73,1.34,0.0381,5.359,431.0,5.7,3562.0,0.271,0.257,-2.046,6.869,2019,"Transit"],["Proxima Cen b","Proxima Cen",1.055,1.02,0.04848,11.18,218.0,0.641,2900.0,0.141,0.1221,-2.821,1.301,2016,"Radial Velocity"],["Ross 128 b","Ross 128",1.4,1.11,0.0496,9.866,301.0,1.38,3192.0,0.1967,0.168,-2.441,3.375,2017,"Radial Velocity"],["TOI-1452 b","TOI-1452",4.82,1.672,0.061,11.06,326.0,1.8,3185.0,0.275,0.249,-2.155,30.52,2022,"Transit"],["TOI-700 d","TOI-700",1.58,1.145,0.1642,37.42,268.8,0.85,3459.0,0.4104,0.417,-1.633,31.13,2020,"Transit"],["TOI-700 e","TOI-700",0.718,0.919,0.1336,27.81,272.9,1.27,3459.0,0.4104,0.417,-1.633,31.13,2023,"Transit"],["TRAPPIST-1 b","TRAPPIST-1",1.374,1.116,0.01154,1.511,397.6,4.153,2566.0,0.1192,0.0898,-3.257,12.43,2016,"Transit"],["TRAPPIST-1 d","TRAPPIST-1",0.388,0.788,0.02227,4.049,286.2,1.115,2566.0,0.1192,0.0898,-3.257,12.43,2016,"Transit"],["TRAPPIST-1 e","TRAPPIST-1",0.692,0.92,0.02925,6.101,249.7,0.646,2566.0,0.1192,0.0898,-3.257,12.43,2017,"Transit"],["TRAPPIST-1 f","TRAPPIST-1",1.039,1.045,0.03849,9.208,217.7,0.373,2566.0,0.1192,0.0898,-3.257,12.43,2017,"Transit"],["TRAPPIST-1 g","TRAPPIST-1",1.321,1.129,0.04683,12.35,197.3,0.252,2566.0,0.1192,0.0898,-3.257,12.43,2017,"Transit"],["Teegarden's Star b","Teegarden's Star",1.16,1.05,0.0259,4.906,277.0,1.08,3034.0,0.12,0.097,-3.141,3.831,2019,"Radial Velocity"],["Teegarden's Star c","Teegarden's Star",1.05,1.02,0.0455,11.42,209.0,0.35,3034.0,0.12,0.097,-3.141,3.831,2019,"Radial Velocity"],["WASP-12 b","WASP-12",467.2,22.03,0.0234,1.091,2601.0,8221.0,6265.0,1.69,1.325,0.5971,427.2,2008,"Transit"],["WASP-121 b","WASP-121",371.9,19.53,0.02571,1.275,2409.0,6216.0,6628.0,1.461,1.33,0.6437,269.9,2016,"Transit"],["Wolf 1061 c","Wolf 1061",3.41,1.66,0.089,17.87,299.3,1.3,3342.0,0.307,0.294,-1.991,4.306,2015,"Radial Velocity"]]</script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var SVGNS="http://www.w3.org/2000/svg";
+function el(tag,attrs,kids){var e=document.createElement(tag);for(var k in attrs||{}){if(k==="text")e.textContent=attrs[k];else if(k==="cls")e.className=attrs[k];else e.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c)e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+function sv(tag,attrs,text){var e=document.createElementNS(SVGNS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e}
+function clr(n){while(n.firstChild)n.removeChild(n.firstChild)}
+function fmt(v,d){if(v==null||!isFinite(v))return "—";var a=Math.abs(v);if(a>=10000)return Math.round(v).toLocaleString("en-US");if(a>=100)return v.toFixed(0);if(a>=10)return v.toFixed(d==null?1:Math.min(d,1));if(a>=1)return v.toFixed(d==null?2:d);if(a===0)return "0";return v.toPrecision(2)}
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
+var TAU=[0,0.1,0.8,5,100],GHN=["None","Mars-like","Earth-like","Thick CO₂","Venus-like"];
+
+/* ---------- physics ---------- */
+function autoR(M){return M<2?Math.pow(M,0.27):M<=130?Math.pow(M,0.55):11.5}
+function phys(w){
+ var L=w.L!=null?w.L:w.Rs*w.Rs*Math.pow(w.T/5778,4);
+ var R=w.R!=null?w.R:autoR(w.M);
+ var Teq=278.6*Math.pow(1-w.A,0.25)*Math.pow(L,0.25)/Math.sqrt(w.d);
+ var tau=TAU[w.gh]||0,Ts=Teq*Math.pow(1+0.75*tau,0.25);
+ var o={L:L,R:R,Teq:Teq,Ts:Ts,S:L/(w.d*w.d),g:w.M/(R*R),ve:11.19*Math.sqrt(w.M/R),rho:5.51*w.M/(R*R*R),per:Math.sqrt(Math.pow(w.d,3)/Math.pow(L,0.25)),hzIn:Math.sqrt(L/1.1),hzOut:Math.sqrt(L/0.53)};
+ o.hz=w.d<o.hzIn?"hot":w.d>o.hzOut?"cold":"in";
+ return o}
+function water(w,o){
+ if(o.R>6)return {cls:"warn",t:"No solid surface",s:"A gas giant: no ground for oceans to sit on."};
+ if(w.P<0.006)return {cls:"bad",t:"No liquid water",s:"Pressure is below water's triple point (0.006 bar): ice turns straight to vapour."};
+ var Tb=1/(1/373.15-(8.314/40650)*Math.log(w.P/1.013));
+ if(o.Ts<273.15)return {cls:"warn",t:"Frozen",s:"Surface below 0 °C: water would be ice. Boiling point here "+fmt(Tb-273.15,0)+" °C."};
+ if(o.Ts>Tb)return {cls:"bad",t:"Water boils away",s:"Surface is above the "+fmt(Tb-273.15,0)+" °C boiling point at "+fmt(w.P,3)+" bar."};
+ return {cls:"ok",t:"Liquid water possible",s:"Between 0 °C and the "+fmt(Tb-273.15,0)+" °C boiling point at this pressure."}}
+var GASES=[["H₂",2],["H₂O",18],["N₂",28],["CO₂",44]];
+function retained(ve,T,m){var vth=Math.sqrt(3*1.380649e-23*T/(m*1.66054e-27))/1000;return ve>6*vth}
+
+/* ---------- colors ---------- */
+var SC=[[2300,[255,96,40]],[3500,[255,150,70]],[5000,[255,205,135]],[5778,[255,240,210]],[7000,[240,244,255]],[10000,[165,195,255]]];
+var PC=[[100,[200,225,255]],[220,[150,195,240]],[273,[90,160,220]],[300,[60,150,170]],[330,[170,150,100]],[500,[215,140,70]],[900,[240,90,40]],[1600,[255,60,30]],[3000,[255,220,160]]];
+function ramp(tab,v){if(v<=tab[0][0])return tab[0][1];for(var i=1;i<tab.length;i++){if(v<=tab[i][0]){var a=tab[i-1],b=tab[i],f=(v-a[0])/(b[0]-a[0]);return a[1].map(function(c,j){return Math.round(c+(b[1][j]-c)*f)})}}return tab[tab.length-1][1]}
+function rgb(c,k){k=k||1;return "rgb("+c.map(function(x){return Math.round(clamp(x*k,0,255))}).join(",")+")"}
+function starCol(T){return rgb(ramp(SC,T))}
+function planetCol(T){return rgb(ramp(PC,T))}
+
+/* ---------- lab state ---------- */
+var S={T:5778,Rs:1,d:1,M:1,R:null,P:1,A:0.3,gh:2,name:""};
+var logMap=function(v,a,b){return Math.pow(10,Math.log10(a)+v/1000*(Math.log10(b)-Math.log10(a)))};
+var logInv=function(x,a,b){return Math.round((Math.log10(x)-Math.log10(a))/(Math.log10(b)-Math.log10(a))*1000)};
+function syncInputs(){
+ $("sT").value=S.T;$("sRs").value=S.Rs;$("sD").value=logInv(S.d,0.01,10);$("sM").value=logInv(S.M,0.05,4000);
+ $("sP").value=S.P;$("sA").value=S.A;$("rOv").checked=S.R!=null;$("rIn").disabled=S.R==null;
+ if(S.R!=null)$("rIn").value=S.R.toFixed(2);
+ document.querySelectorAll("#ghSeg button").forEach(function(b){b.setAttribute("aria-pressed",String(+b.dataset.g===S.gh))});
+ document.querySelectorAll("#starSeg button").forEach(function(b){b.setAttribute("aria-pressed",String(+b.dataset.t===Math.round(S.T)))});
+ render()}
+function stat(label,val,unit,big){return el("div",{cls:"stat"+(big?" big":"")},[el("small",{text:label}),el("b",{text:val+(unit?" "+unit:"")})])}
+function render(){
+ var o=phys(S);
+ $("oT").textContent=Math.round(S.T)+" K";$("oRs").textContent=S.Rs.toFixed(2);$("oD").textContent=fmt(S.d,3);
+ $("oM").textContent=fmt(S.M,2);$("oR").textContent=fmt(o.R,2)+(S.R==null?" auto":" set");
+ $("oP").textContent=fmt(S.P,3);$("oA").textContent=S.A.toFixed(2);
+ if(S.R==null)$("rIn").value=o.R.toFixed(2);
+ var st=$("stats");clr(st);
+ st.appendChild(stat("Surface temp · rough estimate",Math.round(o.Ts)+" K · "+Math.round(o.Ts-273.15)+" °C","",true));
