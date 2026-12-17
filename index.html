@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#07061a" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>AETHER — Planet Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" />
+<style>
+:root{--bg:#05040f;--bg2:#0d0b24;--panel:#16133a;--line:rgba(160,150,255,.16);--line2:rgba(160,150,255,.3);--tx:#eeeaff;--tx2:#a9a3cf;--orange:#ffa23a;--lava:#ff4d2e;--green:#5fe0a0;--blue:#7fb2ff;--r:16px;--sans:Geist,system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(1200px 700px at 80% -10%,#1d1550 0%,transparent 60%),radial-gradient(900px 600px at -10% 40%,#160c35 0%,transparent 60%),var(--bg);min-height:100vh;padding-bottom:84px}
+a{color:var(--orange)}
+button,input,select{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(5,4,15,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{font-weight:600;letter-spacing:.28em;font-size:14px}
+.brand span{color:var(--orange)}
+.status{margin-left:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);font-size:12px;color:var(--tx2);white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--tx2)}
+.chip.live::before{background:var(--green);box-shadow:0 0 8px var(--green)}
+.chip.ok{color:#bff5d8;border-color:rgba(95,224,160,.45)}.chip.ok::before{background:var(--green)}
+.chip.bad{color:#ffc2b5;border-color:rgba(255,77,46,.45)}.chip.bad::before{background:var(--lava)}
+.chip.warn{color:#ffd9a8;border-color:rgba(255,162,58,.45)}.chip.warn::before{background:var(--orange)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(8,6,24,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{background:none;border:0;min-height:48px;border-radius:12px;color:var(--tx2);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.tabs button svg{width:20px;height:20px}
+.tabs button[aria-selected=true]{color:var(--tx);background:#2a1c22}
+.tabs button[aria-selected=true] svg{color:var(--orange)}
+main{max-width:1240px;margin:0 auto;padding:16px}
+.view{display:none}.view.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hero{position:relative;border-radius:24px;overflow:hidden;min-height:240px;display:flex;align-items:flex-end;border:1px solid var(--line);background:#0a0820}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,4,15,0) 30%,rgba(5,4,15,.92) 100%)}
+.hero__copy{position:relative;z-index:1;padding:20px}
+.hero h1{margin:0;font-size:clamp(40px,9vw,76px);letter-spacing:.2em;font-weight:600;line-height:1;color:#fff;text-shadow:0 0 24px rgba(255,162,58,.55)}
+.hero p{margin:8px 0 12px;font-size:17px;color:#d9d4ff}
+.grid{display:grid;gap:16px;margin-top:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.panel h2{margin:0 0 12px;font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--tx2)}
+.panel h3{margin:16px 0 8px;font-size:13px;font-weight:500;color:var(--orange);letter-spacing:.06em;text-transform:uppercase}
+.ctl{margin:10px 0 14px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--tx2);margin-bottom:4px}
+.ctl output,.ctl .v{font-family:var(--mono);color:var(--tx)}
+input[type=range]{width:100%;height:32px;background:none;-webkit-appearance:none;appearance:none}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--lava),var(--orange),#8f86ff)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:#fff;border:3px solid var(--orange);box-shadow:0 0 12px rgba(255,162,58,.6)}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--lava),var(--orange),#8f86ff)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--orange)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line2);background:#1c1844;color:var(--tx);cursor:pointer;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--orange);color:#1a0d00;border-color:var(--orange);font-weight:500}
+.btn:hover,.seg button:hover{border-color:var(--orange)}
+.btn.primary{background-color:#ffa23a;background-image:linear-gradient(90deg,#ff8a3a,var(--orange));color:#1a0700;border:0;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,input[type=search],input[type=number]{min-height:40px;padding:6px 10px;border-radius:12px;border:1px solid var(--line2);background:#0c0a24}
+input[type=number]{width:96px;font-family:var(--mono)}
+.check{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--tx2)}
+.visuals{display:grid;grid-template-columns:1fr;gap:12px}
+.visuals svg{width:100%;height:auto;display:block}
+.sphere-wrap{display:flex;align-items:center;justify-content:center;gap:16px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat{background:#1c1844;border:1px solid var(--line);border-radius:12px;padding:10px}
+.stat b{display:block;font:500 20px/1.2 var(--mono);color:#fff}
+.stat small{font-size:12px;color:var(--tx2)}
+.stat.big{grid-column:span 2;background-color:#2a1838;background-image:linear-gradient(120deg,rgba(255,77,46,.14),rgba(255,162,58,.08));border-color:rgba(255,162,58,.3)}
+.stat.big b{font-size:30px}
+.verdict{padding:12px;border-radius:12px;border:1px solid var(--line);background:#1c1844;margin-top:8px;font-size:14px}
+.verdict strong{display:block;margin-bottom:2px}
+.fine{font-size:12px;color:var(--tx2)}
+.saved{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.saved li{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:12px;font-size:13px}
+.saved li span{flex:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--orange);transform:translateY(-2px)}
+.card h3{margin:0;font-size:17px;font-weight:600;display:flex;align-items:center;gap:10px}
+.card .host{font-size:12px;color:var(--tx2)}
+.card dl{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:0;font-size:12px}
+.card dt{color:var(--tx2)}.card dd{margin:0;font-family:var(--mono);text-align:right}
+.dotp{width:22px;height:22px;border-radius:50%;flex:none}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(3,2,10,.7);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center}
+.overlay.on{display:flex}
+.sheet{width:100%;max-width:640px;max-height:88vh;overflow:auto;background:#0e0b28;border:1px solid var(--line2);border-radius:24px 24px 0 0;padding:20px}
+.sheet h2{margin:0;font-size:24px}
+.wiki{display:flex;gap:12px;margin:12px 0;font-size:14px;color:#d9d4ff}
+.wiki img{width:96px;height:96px;object-fit:cover;border-radius:12px;flex:none}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--tx2);font-weight:500}
+td{font-family:var(--mono)}
+.tw{overflow-x:auto}
+.science p{color:#d9d4ff;margin:6px 0}
+.formula{font-family:var(--mono);font-size:13px;background:#100d2a;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;color:#ffd7a1;overflow-x:auto}
+.formula sub{font-size:12px}
+.science a{display:inline-flex;align-items:center;min-height:44px}
+.limits{border:1px dashed rgba(255,77,46,.55);background:#221030}
+footer{text-align:center;color:var(--tx2);font-size:12px;padding:24px 16px}
+@media (min-width:900px){
+ body{padding-bottom:0}
+ .tabs{position:sticky;top:53px;bottom:auto;max-width:640px;margin:12px auto 0;border:1px solid var(--line);border-radius:16px}
+ .tabs button{flex-direction:row;gap:8px}
+ .lab{grid-template-columns:380px 1fr}
+ .hero{min-height:320px}.hero__copy{padding:32px}
+ .visuals{grid-template-columns:1.4fr 1fr}
+ .stats{grid-template-columns:repeat(4,1fr)}
+ .sci{grid-template-columns:1fr 1fr}
+ .cmp{grid-template-columns:1fr 1fr}
+ .overlay{align-items:center}.sheet{border-radius:24px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand">AETHER <span>·</span> PLANET LAB</div>
+ <span class="status chip" id="status">Offline snapshot · Dec 2026</span>
+</header>
+<nav class="tabs" role="tablist">
+ <button role="tab" data-tab="lab" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-20 12 12)"/></svg>Lab</button>
+ <button role="tab" data-tab="real" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Real Worlds</button>
+ <button role="tab" data-tab="compare" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Compare</button>
