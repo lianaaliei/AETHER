@@ -486,3 +486,35 @@ function renderCmp(){
    s.appendChild(sv("text",{x:100+w,y:y+11,fill:"#eeeaff","font-size":11,"font-family":"Geist Mono,monospace"},m[1]==="teq"?Math.round(it.teq)+"":fmt(it[m[1]],2)))})
  });
 }
+
+/* ---------- live data ---------- */
+var TAP="https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=json&query=";
+var Q1="select top 300 pl_name,hostname,pl_bmasse,pl_rade,pl_orbsmax,pl_orbper,pl_eqt,pl_insol,st_teff,st_rad,st_mass,st_lum,sy_dist,disc_year,discoverymethod from pscomppars where pl_bmasse is not null and pl_orbsmax is not null and pl_rade is not null order by disc_year desc";
+var Q2="select count(*) as n from pscomppars";
+function getJSON(url){
+ return new Promise(function(res){
+  var ctl=window.AbortController?new AbortController():null,done=false;
+  var tm=setTimeout(function(){if(!done){done=true;try{ctl&&ctl.abort()}catch(e){}res(null)}},8000);
+  try{fetch(url,ctl?{signal:ctl.signal}:{}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!done){done=true;clearTimeout(tm);res(j)}}).catch(function(){if(!done){done=true;clearTimeout(tm);res(null)}})}catch(e){done=true;clearTimeout(tm);res(null)}
+ })}
+var busy=false;
+function setStatus(live){var c=$("status");c.textContent=live?"Live data":"Offline snapshot · Dec 2026";c.classList.toggle("live",live)}
+function refresh(){
+ if(busy)return;busy=true;
+ Promise.all([getJSON(TAP+encodeURIComponent(Q1)),getJSON(TAP+encodeURIComponent(Q2))]).then(function(r){
+  busy=false;var live=false;
+  try{if(Array.isArray(r[0])&&r[0].length){r[0].forEach(addRow);live=true;renderCards()}}catch(e){}
+  try{if(Array.isArray(r[1])&&r[1][0]&&r[1][0].n){$("countChip").textContent=(+r[1][0].n).toLocaleString("en-US")+" confirmed planets · live";live=true}}catch(e){}
+  setStatus(live);
+ });
+}
+
+/* ---------- init ---------- */
+renderSaved();load(PRE.earth);renderCards();renderCmp();
+refresh();
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")refresh()});
+setInterval(refresh,6*3600*1000);
+})();
+</script>
+</body>
+</html>
