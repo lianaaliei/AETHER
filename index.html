@@ -301,3 +301,188 @@ function render(){
  if(S.R==null)$("rIn").value=o.R.toFixed(2);
  var st=$("stats");clr(st);
  st.appendChild(stat("Surface temp · rough estimate",Math.round(o.Ts)+" K · "+Math.round(o.Ts-273.15)+" °C","",true));
+ st.appendChild(stat("Equilibrium temp",Math.round(o.Teq),"K"));
+ st.appendChild(stat("Star luminosity",fmt(o.L,3),"L☉"));
+ st.appendChild(stat("Insolation",fmt(o.S,2),"S⊕"));
+ st.appendChild(stat("Gravity",fmt(o.g,2),"g"));
+ st.appendChild(stat("Escape velocity",fmt(o.ve,1),"km/s"));
+ st.appendChild(stat("Density",fmt(o.rho,2),"g/cm³"));
+ st.appendChild(stat("Year",o.per<1?fmt(o.per*365.25,1)+" days":fmt(o.per,2)+" yr",""));
+ st.appendChild(stat("Habitable zone",fmt(o.hzIn,2)+"–"+fmt(o.hzOut,2),"AU"));
+ var v=$("verdicts");clr(v);
+ var hz={in:["ok","In the habitable zone"],hot:["bad","Too hot: inside the habitable zone"],cold:["warn","Too cold: beyond the habitable zone"]}[o.hz];
+ var wv=water(S,o);
+ v.appendChild(el("div",{cls:"verdict"},[el("span",{cls:"chip "+hz[0],text:hz[1]})]));
+ v.appendChild(el("div",{cls:"verdict"},[el("strong",{text:"Water: "+wv.t}),el("span",{cls:"fine",text:wv.s})]));
+ var g=$("gases");clr(g);
+ GASES.forEach(function(x){var r=retained(o.ve,Math.max(o.Ts,20),x[1]);g.appendChild(el("span",{cls:"chip "+(r?"ok":"bad"),text:x[0]+(r?" retained":" escapes")}))});
+ drawOrbit(o);drawSphere(o);
+}
+function lx(d){return 34+(Math.log10(clamp(d,0.01,10))+2)/3*346}
+function drawOrbit(o){
+ var s=$("orbit");clr(s);var cy=120,cx=34;
+ var defs=sv("defs",{});var rg=sv("radialGradient",{id:"sg"});
+ rg.appendChild(sv("stop",{offset:"0%","stop-color":"#fff"}));rg.appendChild(sv("stop",{offset:"40%","stop-color":starCol(S.T)}));rg.appendChild(sv("stop",{offset:"100%","stop-color":starCol(S.T),"stop-opacity":"0"}));
+ defs.appendChild(rg);s.appendChild(defs);
+ for(var i=0;i<60;i++)s.appendChild(sv("circle",{cx:(i*137.5)%400,cy:(i*71.3)%230,r:i%7?0.6:1.1,fill:"#fff",opacity:0.15+(i%5)*0.08}));
+ var r1=lx(o.hzIn)-cx,r2=lx(o.hzOut)-cx;
+ if(r2>0){r1=Math.max(r1,0);s.appendChild(sv("circle",{cx:cx,cy:cy,r:(r1+r2)/2,fill:"none",stroke:"rgba(95,224,160,.18)","stroke-width":Math.max(r2-r1,1)}))}
+ [0.01,0.1,1,10].forEach(function(d){var x=lx(d);s.appendChild(sv("circle",{cx:cx,cy:cy,r:x-cx,fill:"none",stroke:"rgba(160,150,255,.12)","stroke-dasharray":"2 4"}));s.appendChild(sv("text",{x:x,y:224,"text-anchor":"middle",fill:"#a9a3cf","font-size":11,"font-family":"Geist Mono,monospace"},d+" AU"))});
+ var pr=lx(S.d)-cx;s.appendChild(sv("circle",{cx:cx,cy:cy,r:pr,fill:"none",stroke:"rgba(255,162,58,.7)","stroke-width":1.2}));
+ s.appendChild(sv("circle",{cx:cx,cy:cy,r:16+S.Rs*8,fill:"url(#sg)"}));
+ s.appendChild(sv("circle",{cx:cx,cy:cy,r:5+S.Rs*3,fill:starCol(S.T)}));
+ var px=cx+pr*Math.cos(-0.35),py=cy+pr*Math.sin(-0.35);
+ s.appendChild(sv("circle",{cx:px,cy:py,r:clamp(3+o.R,4,12),fill:planetCol(o.Ts),stroke:"#fff","stroke-width":1}));
+ s.appendChild(sv("text",{x:Math.min(px+12,330),y:py-10,fill:"#eeeaff","font-size":12},fmt(S.d,3)+" AU"));
+ s.appendChild(sv("text",{x:8,y:18,fill:"#5fe0a0","font-size":11},"Habitable zone"));
+}
+function drawSphere(o){
+ var s=$("sphere");clr(s);var c=ramp(PC,o.Ts),r=clamp(40+Math.log10(o.R+0.2)*45,30,92);
+ var defs=sv("defs",{});
+ var g=sv("radialGradient",{id:"pg",cx:"35%",cy:"32%",r:"75%"});
+ g.appendChild(sv("stop",{offset:"0%","stop-color":rgb(c,1.45)}));g.appendChild(sv("stop",{offset:"55%","stop-color":rgb(c)}));g.appendChild(sv("stop",{offset:"100%","stop-color":rgb(c,0.18)}));
+ var gl=sv("radialGradient",{id:"pglow"});gl.appendChild(sv("stop",{offset:"60%","stop-color":rgb(c),"stop-opacity":"0.35"}));gl.appendChild(sv("stop",{offset:"100%","stop-color":rgb(c),"stop-opacity":"0"}));
+ var cp=sv("clipPath",{id:"pc"});cp.appendChild(sv("circle",{cx:100,cy:100,r:r}));
+ defs.appendChild(g);defs.appendChild(gl);defs.appendChild(cp);s.appendChild(defs);
+ if(S.P>0.05||o.Ts>800)s.appendChild(sv("circle",{cx:100,cy:100,r:r*1.18,fill:"url(#pglow)"}));
+ s.appendChild(sv("circle",{cx:100,cy:100,r:r,fill:"url(#pg)"}));
+ var grp=sv("g",{"clip-path":"url(#pc)",opacity:o.R>6?0.35:0.18});
+ if(o.R>6){for(var i=-4;i<=4;i++)grp.appendChild(sv("rect",{x:0,y:100+i*r/4.5-r/14,width:200,height:r/(6+i%3),fill:i%2?"#fff":"#000"}))}
+ else{grp.appendChild(sv("ellipse",{cx:80,cy:85,rx:r*0.35,ry:r*0.18,fill:o.Ts>700?"#ffde8a":"#fff"}));grp.appendChild(sv("ellipse",{cx:125,cy:125,rx:r*0.3,ry:r*0.12,fill:o.Ts>700?"#ffde8a":"#000"}))}
+ s.appendChild(grp);
+ if(o.Ts<250&&o.R<=6){s.appendChild(sv("ellipse",{cx:100,cy:100-r*0.88,rx:r*0.45,ry:r*0.14,fill:"#fff",opacity:0.75}))}
+ s.appendChild(sv("text",{x:100,y:196,"text-anchor":"middle",fill:"#a9a3cf","font-size":11},fmt(o.R,2)+" R⊕ · "+Math.round(o.Ts)+" K"));
+}
+/* ---------- lab controls ---------- */
+function on(id,ev,fn){$(id).addEventListener(ev,fn)}
+on("sT","input",function(e){S.T=+e.target.value;syncSeg()});
+function syncSeg(){document.querySelectorAll("#starSeg button").forEach(function(b){b.setAttribute("aria-pressed",String(+b.dataset.t===Math.round(S.T)))});render()}
+on("sRs","input",function(e){S.Rs=+e.target.value;render()});
+on("sD","input",function(e){S.d=logMap(+e.target.value,0.01,10);render()});
+on("sM","input",function(e){S.M=logMap(+e.target.value,0.05,4000);render()});
+on("sP","input",function(e){var v=+e.target.value;S.P=v<1?Math.round(v*1000)/1000:Math.round(v*10)/10;render()});
+on("sA","input",function(e){S.A=+e.target.value;render()});
+on("rOv","change",function(e){if(e.target.checked){S.R=autoR(S.M);$("rIn").disabled=false;$("rIn").value=S.R.toFixed(2)}else{S.R=null;$("rIn").disabled=true}render()});
+on("rIn","input",function(e){var v=parseFloat(e.target.value);if(v>0){S.R=clamp(v,0.1,25);render()}});
+document.querySelectorAll("#starSeg button").forEach(function(b){b.addEventListener("click",function(){S.T=+b.dataset.t;$("sT").value=S.T;syncSeg()})});
+document.querySelectorAll("#ghSeg button").forEach(function(b){b.addEventListener("click",function(){S.gh=+b.dataset.g;syncInputs()})});
+var PRE={earth:{T:5778,Rs:1,d:1,M:1,R:null,P:1,A:0.3,gh:2,name:"Earth"},mars:{T:5778,Rs:1,d:1.52,M:0.107,R:null,P:0.006,A:0.25,gh:1,name:"Mars"},venus:{T:5778,Rs:1,d:0.723,M:0.815,R:null,P:92,A:0.77,gh:4,name:"Venus"}};
+function load(w){S=Object.assign({},S,w);S.L=undefined;delete S.L;$("wName").value=S.name||"";syncInputs()}
+document.querySelectorAll("[data-preset]").forEach(function(b){b.addEventListener("click",function(){load(PRE[b.dataset.preset])})});
+on("randomize","click",function(){var r=Math.random;load({T:Math.round(2300+r()*7700),Rs:+(0.1+r()*2.9).toFixed(2),d:logMap(r()*1000,0.01,10),M:logMap(r()*1000,0.05,4000),R:null,P:+(r()<0.2?r()*0.01:r()*r()*100).toFixed(3),A:+(r()*0.9).toFixed(2),gh:Math.floor(r()*5),name:"World "+Math.floor(r()*900+100)})});
+
+/* ---------- my worlds ---------- */
+var SAVED=[];
+try{var raw=localStorage.getItem("aether-worlds");if(raw)SAVED=JSON.parse(raw)||[]}catch(e){}
+function persist(){try{localStorage.setItem("aether-worlds",JSON.stringify(SAVED))}catch(e){}}
+function renderSaved(){
+ var ul=$("savedList");clr(ul);
+ SAVED.forEach(function(w,i){
+  var o=phys(w);
+  var b1=el("button",{cls:"btn",text:"Load"});b1.onclick=function(){load(w);window.scrollTo({top:0,behavior:"smooth"})};
+  var b2=el("button",{cls:"btn","aria-label":"Delete "+w.name,text:"✕"});b2.onclick=function(){SAVED.splice(i,1);persist();renderSaved();fillCmpSel()};
+  ul.appendChild(el("li",{},[el("i",{cls:"dotp",style:"width:14px;height:14px;background:"+planetCol(o.Ts)}),el("span",{text:w.name+" · "+Math.round(o.Ts)+" K"}),b1,b2]))});
+ if(!SAVED.length)ul.appendChild(el("li",{},[el("span",{cls:"fine",text:"Saved worlds appear here."})]));
+}
+on("save","click",function(){var w=Object.assign({},S);w.name=($("wName").value||"").trim()||"World "+(SAVED.length+1);w.id="s"+Date.now();SAVED.unshift(w);SAVED=SAVED.slice(0,30);persist();renderSaved();fillCmpSel();var b=$("save");b.textContent="Saved ✓";setTimeout(function(){b.textContent="Save to My worlds"},1400)});
+
+/* ---------- tabs ---------- */
+function tab(name){
+ document.querySelectorAll(".tabs button").forEach(function(b){b.setAttribute("aria-selected",String(b.dataset.tab===name))});
+ document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id===name)});
+ window.scrollTo({top:0});
+ if(name==="compare")renderCmp();
+}
+document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){tab(b.dataset.tab)})});
+/* ---------- real worlds ---------- */
+var KEYS=["pl_name","hostname","pl_bmasse","pl_rade","pl_orbsmax","pl_orbper","pl_eqt","pl_insol","st_teff","st_rad","st_mass","st_lum","sy_dist","disc_year","discoverymethod"];
+var WORLDS={};
+function addRow(r){if(!r||!r.pl_name)return;var o=WORLDS[r.pl_name]||{};KEYS.forEach(function(k){if(r[k]!=null&&r[k]!=="")o[k]=r[k]});WORLDS[r.pl_name]=o}
+try{JSON.parse($("snap").textContent).forEach(function(a){var r={};KEYS.forEach(function(k,i){r[k]=a[i]});addRow(r)})}catch(e){}
+function wL(p){if(p.st_lum!=null)return Math.pow(10,p.st_lum);var T=p.st_teff||5778,R=p.st_rad||1;return R*R*Math.pow(T/5778,4)}
+function wTeq(p){return p.pl_eqt!=null?p.pl_eqt:278.6*Math.pow(0.7,0.25)*Math.pow(wL(p),0.25)/Math.sqrt(p.pl_orbsmax)}
+function wS(p){return p.pl_insol!=null?p.pl_insol:wL(p)/(p.pl_orbsmax*p.pl_orbsmax)}
+function inHZ(p){var L=wL(p);return p.pl_orbsmax>=Math.sqrt(L/1.1)&&p.pl_orbsmax<=Math.sqrt(L/0.53)}
+function kind(p){return p.pl_rade<2?"Rocky":p.pl_rade>6?"Giant":"Sub-Neptune"}
+var FILT="all";
+document.querySelectorAll("#filt button").forEach(function(b){b.addEventListener("click",function(){FILT=b.dataset.f;document.querySelectorAll("#filt button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});renderCards()})});
+on("q","input",renderCards);
+function renderCards(){
+ var q=($("q").value||"").toLowerCase().trim(),box=$("cards");clr(box);
+ var list=Object.keys(WORLDS).map(function(k){return WORLDS[k]}).filter(function(p){
+  if(q&&(p.pl_name+" "+(p.hostname||"")).toLowerCase().indexOf(q)<0)return false;
+  if(FILT==="rocky")return p.pl_rade<2;if(FILT==="sub")return p.pl_rade>=2&&p.pl_rade<=6;if(FILT==="giant")return p.pl_rade>6;if(FILT==="hz")return inHZ(p);return true})
+  .sort(function(a,b){return a.pl_name.localeCompare(b.pl_name,"en",{numeric:true})});
+ $("realCount").textContent=list.length+" of "+Object.keys(WORLDS).length+" worlds";
+ list.slice(0,200).forEach(function(p){
+  var dl=el("dl",{});
+  [["Mass",fmt(p.pl_bmasse,2)+" M⊕"],["Radius",fmt(p.pl_rade,2)+" R⊕"],["Orbit",fmt(p.pl_orbsmax,3)+" AU"],["Teq",p.pl_eqt!=null?Math.round(p.pl_eqt)+" K":"—"],["Star",p.st_teff!=null?Math.round(p.st_teff)+" K":"—"],["Distance",p.sy_dist!=null?fmt(p.sy_dist*3.2616,1)+" ly":"—"],["Found",(p.disc_year||"—")+""],["Method",p.discoverymethod||"—"]].forEach(function(x){dl.appendChild(el("dt",{text:x[0]}));dl.appendChild(el("dd",{text:x[1]}))});
+  var hz=inHZ(p);
+  var bl=el("button",{cls:"btn primary",text:"Open in Lab"});bl.onclick=function(e){e.stopPropagation();openLab(p)};
+  var c=el("article",{cls:"card",tabindex:"0"},[
+   el("h3",{},[el("i",{cls:"dotp",style:"background:radial-gradient(circle at 35% 30%,#fff3,"+planetCol(wTeq(p))+" 55%,#0008)"}),p.pl_name]),
+   el("div",{cls:"host",text:(p.hostname||"")+" · "+kind(p)}),
+   hz?el("span",{cls:"chip ok",text:"In habitable zone"}):null,dl,el("div",{cls:"row"},[bl])]);
+  c.onclick=function(){openDetail(p)};c.onkeydown=function(e){if(e.key==="Enter")openDetail(p)};
+  box.appendChild(c)});
+ fillCmpSel();
+}
+function openLab(p){
+ var L=wL(p),T=clamp(p.st_teff||5778,2300,10000);
+ load({T:T,Rs:clamp(+(Math.sqrt(L)/Math.pow(T/5778,2)).toFixed(2),0.1,3),d:clamp(p.pl_orbsmax,0.01,10),M:clamp(p.pl_bmasse,0.05,4000),R:p.pl_rade,P:1,A:0.3,gh:0,name:p.pl_name});
+ closeDetail();tab("lab");
+}
+var CUR=null,wikiCtl=null;
+function openDetail(p){
+ CUR=p;$("dName").textContent=p.pl_name;$("dHost").textContent="Orbits "+(p.hostname||"?")+" · "+kind(p)+" · discovered "+(p.disc_year||"?")+" by "+(p.discoverymethod||"?").toLowerCase();
+ var t=$("dTable");clr(t);var tb=el("tbody");
+ [["Mass",fmt(p.pl_bmasse,2)+" M⊕"],["Radius",fmt(p.pl_rade,2)+" R⊕"],["Orbit",fmt(p.pl_orbsmax,4)+" AU"],["Period",p.pl_orbper!=null?fmt(p.pl_orbper,2)+" days":"—"],["Equilibrium temp",Math.round(wTeq(p))+" K"],["Insolation",fmt(wS(p),2)+" S⊕"],["Gravity",fmt(p.pl_bmasse/(p.pl_rade*p.pl_rade),2)+" g"],["Density",fmt(5.51*p.pl_bmasse/Math.pow(p.pl_rade,3),2)+" g/cm³"],["Star temp",p.st_teff!=null?Math.round(p.st_teff)+" K":"—"],["Star luminosity",fmt(wL(p),3)+" L☉"],["Distance",p.sy_dist!=null?fmt(p.sy_dist*3.2616,1)+" light years":"—"],["Habitable zone",inHZ(p)?"Inside":"Outside"]].forEach(function(r){tb.appendChild(el("tr",{},[el("td",{text:r[0]}),el("td",{text:r[1]})]))});
+ t.appendChild(tb);
+ $("wiki").hidden=true;clr($("wImgBox"));$("ov").classList.add("on");$("dClose").focus();
+ try{if(wikiCtl)wikiCtl.abort()}catch(e){}
+ wikiCtl=window.AbortController?new AbortController():null;var ctl=wikiCtl,tm=setTimeout(function(){try{ctl&&ctl.abort()}catch(e){}},8000);
+ try{fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(p.pl_name.replace(/ /g,"_")),ctl?{signal:ctl.signal}:{}).then(function(r){return r.ok?r.json():null}).then(function(j){clearTimeout(tm);if(CUR!==p||!j||!j.extract||j.type==="disambiguation")return;$("wTxt").textContent=j.extract;if(j.thumbnail&&j.thumbnail.source){var im=el("img",{alt:p.pl_name,src:j.thumbnail.source});im.onerror=function(){if(im.parentNode)im.parentNode.removeChild(im)};$("wImgBox").appendChild(im)}$("wiki").hidden=false}).catch(function(){})}catch(e){}
+}
+function closeDetail(){$("ov").classList.remove("on");CUR=null}
+on("dClose","click",closeDetail);
+on("ov","click",function(e){if(e.target.id==="ov")closeDetail()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeDetail()});
+on("dLab","click",function(){if(CUR)openLab(CUR)});
+on("dCmp","click",function(){if(CUR){addCmp(realItem(CUR));closeDetail();tab("compare")}});
+/* ---------- compare ---------- */
+var EARTH={key:"earth",name:"Earth",teq:255,g:1,S:1,rho:5.51,M:1,R:1};
+var CMP=[];
+function realItem(p){return {key:"r:"+p.pl_name,name:p.pl_name,teq:wTeq(p),g:p.pl_bmasse/(p.pl_rade*p.pl_rade),S:wS(p),rho:5.51*p.pl_bmasse/Math.pow(p.pl_rade,3),M:p.pl_bmasse,R:p.pl_rade}}
+function labItem(w,key){var o=phys(w);return {key:key,name:w.name||"Lab world",teq:o.Teq,g:o.g,S:o.S,rho:o.rho,M:w.M,R:o.R}}
+function addCmp(it){if(!it)return;CMP=CMP.filter(function(x){return x.key!==it.key});CMP.push(it);if(CMP.length>3)CMP.shift();renderCmp()}
+function fillCmpSel(){
+ var s=$("cmpSel"),v=s.value;clr(s);
+ if(SAVED.length){var g1=el("optgroup",{label:"My worlds"});SAVED.forEach(function(w){g1.appendChild(el("option",{value:"s:"+w.id,text:w.name}))});s.appendChild(g1)}
+ var g2=el("optgroup",{label:"Real worlds"});Object.keys(WORLDS).sort(function(a,b){return a.localeCompare(b,"en",{numeric:true})}).forEach(function(k){g2.appendChild(el("option",{value:"r:"+k,text:k}))});s.appendChild(g2);
+ if(v)s.value=v;
+}
+on("cmpAdd","click",function(){var v=$("cmpSel").value;if(!v)return;if(v.indexOf("r:")===0){var p=WORLDS[v.slice(2)];if(p)addCmp(realItem(p))}else{var w=SAVED.filter(function(x){return "s:"+x.id===v})[0];if(w)addCmp(labItem(w,v))}});
+on("cmpLab","click",function(){var w=Object.assign({},S);w.name=($("wName").value||"").trim()||"Lab world";addCmp(labItem(w,"lab:"+Date.now()))});
+var COLS=["#7fb2ff","#ffa23a","#ff4d2e","#b49cff"];
+function renderCmp(){
+ var items=[EARTH].concat(CMP);
+ var ch=$("cmpChips");clr(ch);
+ if(!CMP.length)ch.appendChild(el("span",{cls:"fine",text:"Pick a world above, or tap Add to Compare in a planet's details."}));
+ CMP.forEach(function(it){var b=el("button",{cls:"btn","aria-label":"Remove "+it.name,text:it.name+" ✕"});b.onclick=function(){CMP=CMP.filter(function(x){return x!==it});renderCmp()};ch.appendChild(b)});
+ var t=$("cmpTable");clr(t);
+ var hr=el("tr",{},[el("th",{text:"World"})]);[["Teq","K"],["Gravity","g"],["Insolation","S⊕"],["Density","g/cm³"],["Mass","M⊕"],["Radius","R⊕"]].forEach(function(h){hr.appendChild(el("th",{text:h[0]+" ("+h[1]+")"}))});
+ t.appendChild(el("thead",{},[hr]));var tb=el("tbody");
+ items.forEach(function(it,i){tb.appendChild(el("tr",{},[el("td",{style:"font-family:var(--sans);color:"+COLS[i],text:it.name}),el("td",{text:Math.round(it.teq)+""}),el("td",{text:fmt(it.g,2)}),el("td",{text:fmt(it.S,2)}),el("td",{text:fmt(it.rho,2)}),el("td",{text:fmt(it.M,2)}),el("td",{text:fmt(it.R,2)})]))});
+ t.appendChild(tb);
+ var s=$("cmpBars");clr(s);var H=405/4,mets=[["Equilibrium temp (K)","teq",false],["Gravity (g)","g",false],["Insolation (S⊕, log)","S",true],["Density (g/cm³)","rho",false]];
+ mets.forEach(function(m,gi){
+  var y0=gi*H+4;s.appendChild(sv("text",{x:0,y:y0+12,fill:"#ffa23a","font-size":12,"font-weight":500},m[0]));
+  var vals=items.map(function(it){var v=it[m[1]];return m[2]?Math.log10(Math.max(v,0.001))+3:v});
+  var max=Math.max.apply(null,vals.concat([0.0001]));
+  items.forEach(function(it,i){
+   var y=y0+20+i*18,w=Math.max(2,vals[i]/max*220);
+   s.appendChild(sv("text",{x:0,y:y+11,fill:"#a9a3cf","font-size":11},it.name.length>14?it.name.slice(0,13)+"…":it.name));
+   s.appendChild(sv("rect",{x:96,y:y,width:w,height:13,rx:3,fill:COLS[i]}));
+   s.appendChild(sv("text",{x:100+w,y:y+11,fill:"#eeeaff","font-size":11,"font-family":"Geist Mono,monospace"},m[1]==="teq"?Math.round(it.teq)+"":fmt(it[m[1]],2)))})
+ });
+}
