@@ -1,4 +1,4 @@
-# 🪐 AETHER
+# AETHER
 
 **Planet Lab: design a world, test its physics.**
 
@@ -8,9 +8,9 @@ Pick a star, set a planet's mass, orbit and atmosphere, and AETHER works out its
 
 ---
 
-## 📱 Screens
+## Screens
 
-### 🔬 Lab
+### Lab
 - **Presets:** Earth, Mars, Venus, or randomize
 - **Star:** spectral type (M, K, Sun, F, A), temperature and radius
 - **Orbit:** distance in AU
@@ -20,20 +20,20 @@ Pick a star, set a planet's mass, orbit and atmosphere, and AETHER works out its
 - **Liquid water** check and **atmosphere retention** for H₂, H₂O, N₂ and CO₂
 - **My worlds:** name and save your designs on this device
 
-### 🌍 Real Worlds
+### Real Worlds
 - Confirmed exoplanets with mass, radius and orbit data
 - Search by planet or star, and filter by Rocky, Sub-Neptune, Giant or in the habitable zone
 - Detail view with a Wikipedia summary, plus one tap to open any planet in the Lab or add it to Compare
 
-### ⚖️ Compare
+### Compare
 Put up to three worlds, real or your own, side by side with Earth. Insolation bars use a log scale.
 
-### 📐 Science
+### Science
 Every formula the app uses, explained, along with the limits of the model.
 
 ---
 
-## 🧮 The physics
+## The physics
 
 | Quantity | Formula |
 |---|---|
@@ -56,7 +56,7 @@ Liquid water needs a pressure above the triple point (0.006 bar) and a temperatu
 
 ---
 
-## 📡 Live data
+## Live data
 
 - On load, AETHER queries the **NASA Exoplanet Archive** for the 300 most recently discovered planets with full data, plus the current count of confirmed planets
 - It refreshes when you return to the tab and every 6 hours
@@ -64,7 +64,7 @@ Liquid water needs a pressure above the triple point (0.006 bar) and a temperatu
 
 ---
 
-## ✨ Features
+## Features
 
 - **Single file:** the whole app lives in `index.html`
 - **Private:** no accounts, no tracking, no cookies. Saved worlds stay in local storage.
@@ -72,7 +72,7 @@ Liquid water needs a pressure above the triple point (0.006 bar) and a temperatu
 
 ---
 
-## 🚀 Run it locally
+## Run it locally
 
 No build step and no dependencies. Double-click `index.html`, or serve the folder:
 
@@ -83,7 +83,7 @@ python3 -m http.server 8000
 
 ---
 
-## 🌐 Deploy for free
+## Deploy for free
 
 The app is fully static, so any static host works.
 
@@ -96,7 +96,7 @@ The app is fully static, so any static host works.
 
 ---
 
-## 🗂 Project structure
+## Project structure
 
 ```
 index.html         the whole app: layout, styles, script and offline snapshot
@@ -107,7 +107,7 @@ aether-hero.jpg    hero image
 
 ---
 
-## 📚 Data sources
+## Data sources
 
 - [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu): planetary system composite parameters
 - [Wikipedia](https://www.wikipedia.org): planet summaries and images (CC BY-SA)
