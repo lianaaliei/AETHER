@@ -227,7 +227,7 @@ footer{text-align:center;color:var(--tx2);font-size:12px;padding:24px 16px}
   <div class="panel limits"><h2>Limits of this model</h2>
    <p>This is a simple energy balance. It ignores clouds, tidal locking, heat transport, stellar flares and chemistry, and it does not determine habitability.</p></div>
   <div class="panel"><h2>Sources</h2>
-   <p><a href="https://exoplanetarchive.ipac.caltech.edu" target="_blank" rel="noopener">NASA Exoplanet Archive</a>, planetary system composite parameters, queried live when online.</p>
+   <p><a href="https://exoplanetarchive.ipac.caltech.edu" target="_blank" rel="noopener">NASA Exoplanet Archive</a>, planetary system composite parameters, refreshed daily.</p>
    <p><a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>, planet summaries and images.</p></div>
  </div>
 </section>
@@ -502,6 +502,9 @@ function setStatus(live){var c=$("status");c.textContent=live?"Live data":"Offli
 function refresh(){
  if(busy)return;busy=true;
  Promise.all([getJSON(TAP+encodeURIComponent(Q1)),getJSON(TAP+encodeURIComponent(Q2))]).then(function(r){
+  if(Array.isArray(r[0])&&r[0].length)return r;
+  return getJSON("data/planets.json?d="+new Date().toISOString().slice(0,10)).then(function(f){return f&&f.rows?[f.rows,[{n:f.count}]]:r});
+ }).then(function(r){
   busy=false;var live=false;
   try{if(Array.isArray(r[0])&&r[0].length){r[0].forEach(addRow);live=true;renderCards()}}catch(e){}
   try{if(Array.isArray(r[1])&&r[1][0]&&r[1][0].n){$("countChip").textContent=(+r[1][0].n).toLocaleString("en-US")+" confirmed planets · live";live=true}}catch(e){}
